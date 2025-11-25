@@ -1,0 +1,728 @@
+/* Typora-style Markdown Editor CSS */
+
+:root {
+    /* Light theme colors */
+    --bg-color: #ffffff;
+    --text-color: #333333;
+    --text-muted: #6b7280;
+    --border-color: #e5e7eb;
+    --toolbar-bg: #f8f9fa;
+    --toolbar-border: #e9ecef;
+    --button-hover: #e9ecef;
+    --button-active: #dee2e6;
+    --selection-bg: #b4d7ff;
+    --code-bg: #f6f8fa;
+    --code-border: #e1e4e8;
+    --blockquote-border: #dfe2e5;
+    --blockquote-color: #6a737d;
+    --link-color: #0969da;
+    --heading-color: #1f2937;
+    --table-border: #dfe2e5;
+    --table-header-bg: #f6f8fa;
+    --hr-color: #d1d5db;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --accent-color: #4f46e5;
+    --accent-light: #eef2ff;
+}
+
+body.dark {
+    --bg-color: #1e1e1e;
+    --text-color: #d4d4d4;
+    --text-muted: #9ca3af;
+    --border-color: #3f3f46;
+    --toolbar-bg: #252526;
+    --toolbar-border: #3f3f46;
+    --button-hover: #3f3f46;
+    --button-active: #525252;
+    --selection-bg: #264f78;
+    --code-bg: #2d2d2d;
+    --code-border: #404040;
+    --blockquote-border: #4b5563;
+    --blockquote-color: #9ca3af;
+    --link-color: #58a6ff;
+    --heading-color: #f3f4f6;
+    --table-border: #3f3f46;
+    --table-header-bg: #2d2d2d;
+    --hr-color: #4b5563;
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --accent-color: #818cf8;
+    --accent-light: #312e81;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+/* Toolbar */
+#toolbar {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    background: var(--toolbar-bg);
+    border-bottom: 1px solid var(--toolbar-border);
+    gap: 4px;
+    flex-wrap: wrap;
+    user-select: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+#toolbar button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--text-color);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+#toolbar button:hover {
+    background: var(--button-hover);
+}
+
+#toolbar button:active {
+    background: var(--button-active);
+    transform: scale(0.95);
+}
+
+#toolbar button.active {
+    background: var(--accent-light);
+    color: var(--accent-color);
+}
+
+#toolbar .separator {
+    width: 1px;
+    height: 20px;
+    background: var(--border-color);
+    margin: 0 4px;
+}
+
+/* Editor container */
+#editor-container {
+    height: calc(100vh - 50px);
+    overflow: auto;
+    padding: 40px;
+}
+
+/* WYSIWYG Editor */
+#editor {
+    max-width: 850px;
+    margin: 0 auto;
+    min-height: 100%;
+    padding: 20px;
+    outline: none;
+    font-size: var(--font-size, 16px);
+    line-height: var(--line-height, 1.6);
+}
+
+#editor:focus {
+    outline: none;
+}
+
+/* Source editor */
+#source-editor {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    min-height: 100%;
+    padding: 20px;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
+    font-size: var(--font-size, 16px);
+    line-height: var(--line-height, 1.6);
+    background: var(--bg-color);
+    color: var(--text-color);
+}
+
+/* Typography */
+#editor h1, #editor h2, #editor h3, 
+#editor h4, #editor h5, #editor h6 {
+    color: var(--heading-color);
+    margin-top: 24px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+#editor h1 {
+    font-size: 2em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border-color);
+}
+
+#editor h2 {
+    font-size: 1.5em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--border-color);
+}
+
+#editor h3 { font-size: 1.25em; }
+#editor h4 { font-size: 1em; }
+#editor h5 { font-size: 0.875em; }
+#editor h6 { font-size: 0.85em; color: var(--text-muted); }
+
+#editor p {
+    margin-bottom: 16px;
+}
+
+#editor a {
+    color: var(--link-color);
+    text-decoration: none;
+}
+
+#editor a:hover {
+    text-decoration: underline;
+}
+
+/* Bold, Italic, etc. */
+#editor strong, #editor b {
+    font-weight: 600;
+}
+
+#editor em, #editor i {
+    font-style: italic;
+}
+
+#editor del, #editor s {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+#editor mark {
+    background: #fff3bf;
+    padding: 0.1em 0.2em;
+    border-radius: 2px;
+}
+
+body.dark #editor mark {
+    background: #5c4813;
+}
+
+/* Code */
+#editor code {
+    font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
+    font-size: 0.9em;
+    padding: 0.2em 0.4em;
+    background: var(--code-bg);
+    border-radius: 4px;
+    border: 1px solid var(--code-border);
+}
+
+#editor pre {
+    margin: 16px 0;
+    padding: 16px;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    overflow-x: auto;
+}
+
+#editor pre code {
+    padding: 0;
+    background: transparent;
+    border: none;
+    font-size: 0.875em;
+    line-height: 1.5;
+}
+
+/* Blockquotes */
+#editor blockquote {
+    margin: 16px 0;
+    padding: 0.5em 1em;
+    border-left: 4px solid var(--blockquote-border);
+    color: var(--blockquote-color);
+    background: var(--code-bg);
+    border-radius: 0 4px 4px 0;
+}
+
+#editor blockquote p {
+    margin: 0;
+}
+
+/* Lists */
+#editor ul, #editor ol {
+    margin: 16px 0;
+    padding-left: 2em;
+}
+
+#editor li {
+    margin: 4px 0;
+}
+
+#editor li > ul, #editor li > ol {
+    margin: 4px 0;
+}
+
+/* Task lists */
+#editor ul.task-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+#editor li.task-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+#editor li.task-list-item input[type="checkbox"] {
+    margin-top: 6px;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--accent-color);
+}
+
+/* Tables */
+#editor table {
+    border-collapse: collapse;
+    width: auto;
+    margin: 16px 0;
+    display: table;
+    overflow-x: auto;
+    position: relative;
+}
+
+#editor th, #editor td {
+    border: 1px solid var(--table-border);
+    padding: 8px 12px;
+    text-align: left;
+    min-width: 60px;
+}
+
+#editor th {
+    background: var(--table-header-bg);
+    font-weight: 600;
+}
+
+#editor tr:nth-child(even) {
+    background: var(--code-bg);
+}
+
+/* Table wrapper for controls */
+.table-wrapper {
+    position: relative;
+    display: inline-block;
+    margin: 16px 0;
+}
+
+.table-wrapper table {
+    margin: 0;
+}
+
+/* Table toolbar */
+.table-toolbar {
+    position: absolute;
+    top: -32px;
+    left: 0;
+    display: none;
+    gap: 4px;
+    background: var(--toolbar-bg);
+    border: 1px solid var(--toolbar-border);
+    border-radius: 4px;
+    padding: 4px;
+    box-shadow: 0 2px 8px var(--shadow-color);
+    z-index: 10;
+}
+
+.table-wrapper:hover .table-toolbar,
+.table-wrapper:focus-within .table-toolbar {
+    display: flex;
+}
+
+.table-toolbar button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: var(--text-color);
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0;
+}
+
+.table-toolbar button:hover {
+    background: var(--button-hover);
+}
+
+.table-toolbar button:active {
+    background: var(--button-active);
+}
+
+.table-toolbar .separator {
+    width: 1px;
+    height: 16px;
+    background: var(--border-color);
+    margin: 4px 2px;
+}
+
+/* Cell selection highlight */
+#editor td.selected,
+#editor th.selected {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
+/* Row/Column add buttons on hover */
+.table-add-col {
+    position: absolute;
+    right: -24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border: 1px dashed var(--border-color);
+    background: var(--bg-color);
+    border-radius: 3px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.table-add-row {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 20px;
+    border: 1px dashed var(--border-color);
+    background: var(--bg-color);
+    border-radius: 3px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.table-wrapper:hover .table-add-col,
+.table-wrapper:hover .table-add-row {
+    display: flex;
+}
+
+.table-add-col:hover,
+.table-add-row:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: var(--accent-light);
+}
+
+/* Horizontal rule */
+#editor hr {
+    border: none;
+    height: 2px;
+    background: var(--hr-color);
+    margin: 24px 0;
+}
+
+/* Images */
+#editor img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    margin: 16px 0;
+    display: block;
+    box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+/* Math */
+#editor .katex-display {
+    margin: 16px 0;
+    overflow-x: auto;
+}
+
+#editor .katex {
+    font-size: 1.1em;
+}
+
+/* Mermaid diagrams */
+.mermaid-wrapper {
+    margin: 16px 0;
+    padding: 16px;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    overflow-x: auto;
+    position: relative;
+}
+
+.mermaid-wrapper:hover .mermaid-toolbar {
+    opacity: 1;
+}
+
+.mermaid-toolbar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 10;
+}
+
+.mermaid-toolbar button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: var(--toolbar-bg);
+    color: var(--text-color);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    box-shadow: 0 1px 3px var(--shadow-color);
+}
+
+.mermaid-toolbar button:hover {
+    background: var(--button-hover);
+}
+
+.mermaid-diagram {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100px;
+    cursor: pointer;
+}
+
+.mermaid-diagram svg {
+    max-width: 100%;
+    height: auto;
+}
+
+.mermaid-diagram:not(.rendered) {
+    color: var(--text-muted);
+    font-family: monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+/* Mermaid editor mode */
+.mermaid-editor {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mermaid-wrapper.editing .mermaid-editor {
+    display: flex;
+}
+
+.mermaid-wrapper.editing .mermaid-diagram {
+    display: none;
+}
+
+.mermaid-wrapper.editing .mermaid-toolbar {
+    opacity: 1;
+}
+
+.mermaid-editor textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+}
+
+.mermaid-editor textarea:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px var(--accent-light);
+}
+
+.mermaid-editor-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.mermaid-editor-actions button {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background-color 0.15s;
+}
+
+.mermaid-editor-actions .btn-save {
+    background: var(--accent-color);
+    color: white;
+}
+
+.mermaid-editor-actions .btn-save:hover {
+    filter: brightness(1.1);
+}
+
+.mermaid-editor-actions .btn-cancel {
+    background: var(--button-hover);
+    color: var(--text-color);
+}
+
+.mermaid-editor-actions .btn-cancel:hover {
+    background: var(--button-active);
+}
+
+.mermaid-error {
+    color: #dc3545;
+    padding: 12px;
+    background: rgba(220, 53, 69, 0.1);
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.mermaid-error pre {
+    margin: 8px 0 0 0;
+    padding: 8px;
+    background: var(--code-bg);
+    border-radius: 4px;
+    font-size: 12px;
+    overflow-x: auto;
+}
+
+.mermaid-error details {
+    margin-top: 8px;
+}
+
+.mermaid-error summary {
+    cursor: pointer;
+    color: var(--text-muted);
+}
+
+/* Dark mode mermaid adjustments */
+body.dark .mermaid-wrapper {
+    background: var(--code-bg);
+}
+
+body.dark .mermaid-error {
+    color: #f8d7da;
+    background: rgba(220, 53, 69, 0.2);
+}
+
+/* Selection */
+#editor ::selection {
+    background: var(--selection-bg);
+}
+
+/* Empty state placeholder */
+#editor:empty::before {
+    content: 'Start typing your markdown here...';
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+#editor[data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+}
+
+/* Editor editable elements */
+#editor [contenteditable="true"]:focus {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Syntax highlighting overrides for dark mode */
+body.dark .hljs {
+    background: var(--code-bg);
+}
+
+/* Smooth transitions for theme changes */
+#editor, #editor * {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Scroll bar styling */
+#editor-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#editor-container::-webkit-scrollbar-track {
+    background: var(--bg-color);
+}
+
+#editor-container::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+#editor-container::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* Print styles */
+@media print {
+    #toolbar {
+        display: none;
+    }
+    
+    #editor-container {
+        height: auto;
+        padding: 0;
+    }
+    
+    #editor {
+        max-width: 100%;
+    }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    #editor-container {
+        padding: 16px;
+    }
+    
+    #toolbar {
+        padding: 4px 8px;
+    }
+    
+    #toolbar button {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+    }
+}
+

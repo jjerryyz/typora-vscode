@@ -1,0 +1,195 @@
+{
+  "name": "typora-vscode",
+  "displayName": "Typora Style Markdown Editor",
+  "description": "A WYSIWYG Markdown editor for VS Code, inspired by Typora. Features real-time preview, math formulas, mermaid diagrams, and table editing.",
+  "version": "0.1.0",
+  "publisher": "jerryzzz",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/typora-vscode/typora-vscode"
+  },
+  "homepage": "https://github.com/typora-vscode/typora-vscode#readme",
+  "bugs": {
+    "url": "https://github.com/typora-vscode/typora-vscode/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "markdown",
+    "typora",
+    "wysiwyg",
+    "editor",
+    "preview",
+    "mermaid",
+    "katex",
+    "math",
+    "table"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "typora.markdownEditor",
+        "displayName": "Typora Markdown Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "typora.openWithTypora",
+        "title": "Open with Typora Editor",
+        "category": "Typora"
+      },
+      {
+        "command": "typora.toggleBold",
+        "title": "Toggle Bold",
+        "category": "Typora"
+      },
+      {
+        "command": "typora.toggleItalic",
+        "title": "Toggle Italic",
+        "category": "Typora"
+      },
+      {
+        "command": "typora.toggleStrikethrough",
+        "title": "Toggle Strikethrough",
+        "category": "Typora"
+      },
+      {
+        "command": "typora.insertLink",
+        "title": "Insert Link",
+        "category": "Typora"
+      },
+      {
+        "command": "typora.insertImage",
+        "title": "Insert Image",
+        "category": "Typora"
+      },
+      {
+        "command": "typora.insertCodeBlock",
+        "title": "Insert Code Block",
+        "category": "Typora"
+      },
+      {
+        "command": "typora.insertTable",
+        "title": "Insert Table",
+        "category": "Typora"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "typora.openWithTypora",
+          "when": "resourceLangId == markdown",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "typora.toggleBold",
+        "key": "ctrl+b",
+        "mac": "cmd+b",
+        "when": "activeCustomEditorId == typora.markdownEditor"
+      },
+      {
+        "command": "typora.toggleItalic",
+        "key": "ctrl+i",
+        "mac": "cmd+i",
+        "when": "activeCustomEditorId == typora.markdownEditor"
+      },
+      {
+        "command": "typora.toggleStrikethrough",
+        "key": "ctrl+shift+s",
+        "mac": "cmd+shift+s",
+        "when": "activeCustomEditorId == typora.markdownEditor"
+      },
+      {
+        "command": "typora.insertLink",
+        "key": "ctrl+k",
+        "mac": "cmd+k",
+        "when": "activeCustomEditorId == typora.markdownEditor"
+      },
+      {
+        "command": "typora.insertCodeBlock",
+        "key": "ctrl+shift+k",
+        "mac": "cmd+shift+k",
+        "when": "activeCustomEditorId == typora.markdownEditor"
+      }
+    ],
+    "configuration": {
+      "title": "Typora Markdown Editor",
+      "properties": {
+        "typora.theme": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "description": "Editor theme (auto follows VS Code theme)"
+        },
+        "typora.fontSize": {
+          "type": "number",
+          "default": 16,
+          "description": "Base font size in pixels"
+        },
+        "typora.lineHeight": {
+          "type": "number",
+          "default": 1.6,
+          "description": "Line height multiplier"
+        },
+        "typora.enableMath": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable LaTeX math rendering"
+        },
+        "typora.enableMermaid": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Mermaid diagram rendering"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "pnpm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "pnpm run compile",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "@vscode/vsce": "^3.7.1",
+    "eslint": "^8.54.0",
+    "katex": "^0.16.25",
+    "mermaid": "^11.12.1",
+    "sharp": "^0.34.5",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "highlight.js": "^11.9.0",
+    "marked": "^11.1.0"
+  }
+}
