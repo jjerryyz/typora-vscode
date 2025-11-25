@@ -40,3 +40,5 @@ const outputPath = path.join(__dirname, '..', 'media', 'highlight.min.js');
 fs.writeFileSync(outputPath, browserBundle);
 console.log('highlight.js browser bundle created at:', outputPath);
 
+
+

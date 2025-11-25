@@ -181,3 +181,5 @@ fs.writeFileSync(outputPath, png);
 console.log('Icon PNG created at:', outputPath);
 console.log('Size:', png.length, 'bytes');
 
+
+

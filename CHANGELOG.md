@@ -42,3 +42,5 @@ All notable changes to the "Typora Style Markdown Editor" extension will be docu
 - `typora.enableMath` - Enable/disable math rendering
 - `typora.enableMermaid` - Enable/disable mermaid diagrams
 
+
+

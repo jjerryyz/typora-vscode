@@ -77,3 +77,5 @@ export function deactivate() {
     console.log('Typora Markdown Editor is now deactivated');
 }
 
+
+

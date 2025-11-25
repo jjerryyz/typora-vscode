@@ -301,17 +301,21 @@ body.dark #editor mark {
 #editor table {
     border-collapse: collapse;
     width: auto;
+    min-width: 100%;
     margin: 16px 0;
     display: table;
-    overflow-x: auto;
     position: relative;
+    table-layout: auto;
 }
 
 #editor th, #editor td {
     border: 1px solid var(--table-border);
     padding: 8px 12px;
     text-align: left;
-    min-width: 60px;
+    min-width: 100px;
+    position: relative;
+    white-space: normal;
+    word-wrap: break-word;
 }
 
 #editor th {
@@ -323,15 +327,74 @@ body.dark #editor mark {
     background: var(--code-bg);
 }
 
-/* Table wrapper for controls */
+/* Column resize handle */
+.col-resize-handle {
+    position: absolute;
+    right: -3px;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    cursor: col-resize;
+    background: transparent;
+    z-index: 10;
+    user-select: none;
+}
+
+.col-resize-handle:hover,
+.col-resize-handle.resizing {
+    background: var(--accent-color);
+    opacity: 0.5;
+}
+
+/* Visual feedback during resize */
+#editor table.resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+#editor table.resizing th,
+#editor table.resizing td {
+    user-select: none;
+}
+
+/* Resize indicator line */
+.resize-indicator {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent-color);
+    pointer-events: none;
+    z-index: 1000;
+    display: none;
+}
+
+.resize-indicator.active {
+    display: block;
+}
+
+/* Table outer wrapper - contains toolbar and side buttons */
+.table-outer-wrapper {
+    position: relative;
+    display: block;
+    margin: 16px 0;
+    padding-right: 40px; /* Space for right buttons */
+    padding-bottom: 40px; /* Space for bottom buttons */
+}
+
+/* Table wrapper - scrollable container */
 .table-wrapper {
     position: relative;
-    display: inline-block;
-    margin: 16px 0;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
 }
 
 .table-wrapper table {
     margin: 0;
+    width: auto;
+    min-width: 100%;
 }
 
 /* Table toolbar */
@@ -349,8 +412,8 @@ body.dark #editor mark {
     z-index: 10;
 }
 
-.table-wrapper:hover .table-toolbar,
-.table-wrapper:focus-within .table-toolbar {
+.table-outer-wrapper:hover .table-toolbar,
+.table-outer-wrapper:focus-within .table-toolbar {
     display: flex;
 }
 
@@ -391,53 +454,104 @@ body.dark #editor mark {
     outline-offset: -2px;
 }
 
-/* Row/Column add buttons on hover */
-.table-add-col {
+/* Row/Column buttons container */
+.table-side-buttons {
     position: absolute;
-    right: -24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.table-side-buttons.right {
+    right: 4px;
     top: 50%;
     transform: translateY(-50%);
-    width: 20px;
-    height: 20px;
-    border: 1px dashed var(--border-color);
-    background: var(--bg-color);
-    border-radius: 3px;
-    cursor: pointer;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    color: var(--text-muted);
 }
 
-.table-add-row {
-    position: absolute;
-    bottom: -24px;
+.table-side-buttons.bottom {
+    bottom: 4px;
     left: 50%;
     transform: translateX(-50%);
-    width: 20px;
-    height: 20px;
-    border: 1px dashed var(--border-color);
+    flex-direction: row;
+}
+
+/* Table wrapper scrollbar */
+.table-wrapper::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
     background: var(--bg-color);
-    border-radius: 3px;
+    border-radius: 4px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+.table-outer-wrapper:hover .table-side-buttons,
+.table-outer-wrapper.buttons-visible .table-side-buttons {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Individual table action buttons */
+.table-side-btn {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    border-radius: 4px;
     cursor: pointer;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     font-size: 14px;
     color: var(--text-muted);
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 3px var(--shadow-color);
 }
 
-.table-wrapper:hover .table-add-col,
-.table-wrapper:hover .table-add-row {
-    display: flex;
-}
-
-.table-add-col:hover,
-.table-add-row:hover {
+.table-side-btn:hover {
     border-color: var(--accent-color);
     color: var(--accent-color);
     background: var(--accent-light);
+    transform: scale(1.1);
+}
+
+.table-side-btn.add {
+    color: #22c55e;
+}
+
+.table-side-btn.add:hover {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+}
+
+.table-side-btn.delete {
+    color: #ef4444;
+}
+
+.table-side-btn.delete:hover {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+/* Legacy support - hide old buttons */
+.table-add-col,
+.table-add-row {
+    display: none !important;
 }
 
 /* Horizontal rule */

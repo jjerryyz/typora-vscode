@@ -543,14 +543,20 @@
                         }
                         break;
                     case 'div':
-                        // Handle table wrapper
-                        if (child.classList.contains('table-wrapper')) {
+                        // Handle table outer wrapper
+                        if (child.classList.contains('table-outer-wrapper')) {
                             const innerTable = child.querySelector('table');
                             if (innerTable) {
                                 result += tableToMarkdown(innerTable) + '\n\n';
                             }
-                        } else if (child.classList.contains('table-toolbar')) {
-                            // Skip toolbar
+                        } else if (child.classList.contains('table-wrapper')) {
+                            // Handle inner table wrapper (scroll container)
+                            const innerTable = child.querySelector('table');
+                            if (innerTable) {
+                                result += tableToMarkdown(innerTable) + '\n\n';
+                            }
+                        } else if (child.classList.contains('table-toolbar') || child.classList.contains('table-side-buttons')) {
+                            // Skip toolbar and side buttons
                         } else if (child.classList.contains('mermaid-wrapper')) {
                             // Handle mermaid wrapper - get original source
                             const sourceEl = child.querySelector('.mermaid-source');
@@ -958,19 +964,32 @@
     function insertTable() {
         const wrapper = createTableWrapper(`
             <table>
-                <tr><th>Header 1</th><th>Header 2</th><th>Header 3</th></tr>
+                <tr><th style="width: 120px;">Header 1</th><th style="width: 120px;">Header 2</th><th style="width: 120px;">Header 3</th></tr>
                 <tr><td>Cell 1</td><td>Cell 2</td><td>Cell 3</td></tr>
                 <tr><td>Cell 4</td><td>Cell 5</td><td>Cell 6</td></tr>
             </table>
         `);
         document.execCommand('insertHTML', false, wrapper);
-        setupTableEventListeners();
+        
+        // Setup newly created tables
+        setTimeout(() => {
+            const wrappers = editor.querySelectorAll('.table-outer-wrapper');
+            wrappers.forEach(w => {
+                const table = w.querySelector('table');
+                if (table && !table.dataset.resizeSetup) {
+                    addColumnResizeHandles(table);
+                }
+                if (!w.dataset.delayedHideSetup) {
+                    setupTableButtonsDelayedHide(w);
+                }
+            });
+        }, 10);
     }
 
     // Create table wrapper with toolbar
     function createTableWrapper(tableHtml) {
         return `
-            <div class="table-wrapper" contenteditable="false">
+            <div class="table-outer-wrapper" contenteditable="false">
                 <div class="table-toolbar">
                     <button data-table-action="addRowAbove" title="Insert row above">↑+</button>
                     <button data-table-action="addRowBelow" title="Insert row below">↓+</button>
@@ -983,9 +1002,17 @@
                     <span class="separator"></span>
                     <button data-table-action="deleteTable" title="Delete table">🗑</button>
                 </div>
-                <div contenteditable="true">${tableHtml}</div>
-                <button class="table-add-col" data-table-action="addColRight" title="Add column">+</button>
-                <button class="table-add-row" data-table-action="addRowBelow" title="Add row">+</button>
+                <div class="table-wrapper">
+                    <div contenteditable="true">${tableHtml}</div>
+                </div>
+                <div class="table-side-buttons right">
+                    <button class="table-side-btn add" data-table-action="addColRight" title="Add column">+</button>
+                    <button class="table-side-btn delete" data-table-action="deleteCol" title="Delete column">−</button>
+                </div>
+                <div class="table-side-buttons bottom">
+                    <button class="table-side-btn add" data-table-action="addRowBelow" title="Add row">+</button>
+                    <button class="table-side-btn delete" data-table-action="deleteRow" title="Delete row">−</button>
+                </div>
             </div>
         `;
     }
@@ -993,12 +1020,17 @@
     // Track currently selected cell
     let selectedCell = null;
 
-    // Setup table event listeners
+    // Setup table event listeners (only once)
+    let tableListenersInitialized = false;
+    
     function setupTableEventListeners() {
+        if (tableListenersInitialized) return;
+        tableListenersInitialized = true;
+
         // Handle clicks on table cells to track selection
         editor.addEventListener('click', (e) => {
             const cell = e.target.closest('td, th');
-            if (cell) {
+            if (cell && !e.target.closest('[data-table-action]')) {
                 // Clear previous selection
                 document.querySelectorAll('#editor td.selected, #editor th.selected').forEach(c => {
                     c.classList.remove('selected');
@@ -1008,14 +1040,20 @@
             }
         });
 
-        // Handle table toolbar actions
+        // Handle table toolbar actions (single listener with delegation)
         editor.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-table-action]');
             if (btn) {
                 e.preventDefault();
                 e.stopPropagation();
+                
+                // Prevent double-firing
+                if (btn.dataset.processing === 'true') return;
+                btn.dataset.processing = 'true';
+                setTimeout(() => { btn.dataset.processing = 'false'; }, 100);
+                
                 const action = btn.dataset.tableAction;
-                const wrapper = btn.closest('.table-wrapper');
+                const wrapper = btn.closest('.table-outer-wrapper');
                 const table = wrapper?.querySelector('table');
                 
                 if (table) {
@@ -1051,15 +1089,18 @@
                 break;
             case 'addColLeft':
                 addTableColumn(table, cellIndex, 'left');
+                refreshTableResizeHandles(table);
                 break;
             case 'addColRight':
                 addTableColumn(table, cellIndex >= 0 ? cellIndex : (table.rows[0]?.cells.length - 1 || 0), 'right');
+                refreshTableResizeHandles(table);
                 break;
             case 'deleteRow':
                 deleteTableRow(table, rowIndex);
                 break;
             case 'deleteCol':
                 deleteTableColumn(table, cellIndex);
+                refreshTableResizeHandles(table);
                 break;
             case 'deleteTable':
                 deleteTable(wrapper);
@@ -1141,16 +1182,16 @@
 
     // Wrap existing tables with toolbar on load
     function wrapExistingTables() {
-        const tables = editor.querySelectorAll('table:not(.table-wrapper table)');
+        const tables = editor.querySelectorAll('table:not(.table-outer-wrapper table)');
         tables.forEach(table => {
             // Check if already wrapped
-            if (table.closest('.table-wrapper')) return;
+            if (table.closest('.table-outer-wrapper')) return;
             
-            const wrapper = document.createElement('div');
-            wrapper.className = 'table-wrapper';
-            wrapper.contentEditable = 'false';
+            const outerWrapper = document.createElement('div');
+            outerWrapper.className = 'table-outer-wrapper';
+            outerWrapper.contentEditable = 'false';
             
-            wrapper.innerHTML = `
+            outerWrapper.innerHTML = `
                 <div class="table-toolbar">
                     <button data-table-action="addRowAbove" title="Insert row above">↑+</button>
                     <button data-table-action="addRowBelow" title="Insert row below">↓+</button>
@@ -1163,14 +1204,199 @@
                     <span class="separator"></span>
                     <button data-table-action="deleteTable" title="Delete table">🗑</button>
                 </div>
-                <div contenteditable="true"></div>
-                <button class="table-add-col" data-table-action="addColRight" title="Add column">+</button>
-                <button class="table-add-row" data-table-action="addRowBelow" title="Add row">+</button>
+                <div class="table-wrapper">
+                    <div contenteditable="true"></div>
+                </div>
+                <div class="table-side-buttons right">
+                    <button class="table-side-btn add" data-table-action="addColRight" title="Add column">+</button>
+                    <button class="table-side-btn delete" data-table-action="deleteCol" title="Delete column">−</button>
+                </div>
+                <div class="table-side-buttons bottom">
+                    <button class="table-side-btn add" data-table-action="addRowBelow" title="Add row">+</button>
+                    <button class="table-side-btn delete" data-table-action="deleteRow" title="Delete row">−</button>
+                </div>
             `;
             
-            table.parentNode.insertBefore(wrapper, table);
-            wrapper.querySelector('div[contenteditable="true"]').appendChild(table);
+            table.parentNode.insertBefore(outerWrapper, table);
+            outerWrapper.querySelector('div[contenteditable="true"]').appendChild(table);
+            
+            // Add column resize handles
+            addColumnResizeHandles(table);
+            
+            // Setup delayed hide for buttons
+            setupTableButtonsDelayedHide(outerWrapper);
         });
+    }
+
+    // Setup delayed hide for table side buttons
+    function setupTableButtonsDelayedHide(wrapper) {
+        if (wrapper.dataset.delayedHideSetup) return;
+        wrapper.dataset.delayedHideSetup = 'true';
+        
+        let hideTimeout = null;
+        
+        wrapper.addEventListener('mouseenter', () => {
+            if (hideTimeout) {
+                clearTimeout(hideTimeout);
+                hideTimeout = null;
+            }
+            wrapper.classList.add('buttons-visible');
+        });
+        
+        wrapper.addEventListener('mouseleave', () => {
+            // Delay hiding buttons by 800ms
+            hideTimeout = setTimeout(() => {
+                wrapper.classList.remove('buttons-visible');
+            }, 800);
+        });
+        
+        // Keep buttons visible when hovering over them
+        const sideButtons = wrapper.querySelectorAll('.table-side-buttons');
+        sideButtons.forEach(btnContainer => {
+            btnContainer.addEventListener('mouseenter', () => {
+                if (hideTimeout) {
+                    clearTimeout(hideTimeout);
+                    hideTimeout = null;
+                }
+                wrapper.classList.add('buttons-visible');
+            });
+        });
+    }
+
+    // Add resize handles to table columns
+    function addColumnResizeHandles(table) {
+        // Remove existing handles
+        table.querySelectorAll('.col-resize-handle').forEach(h => h.remove());
+        
+        const headerRow = table.querySelector('tr');
+        if (!headerRow) return;
+
+        const cells = headerRow.querySelectorAll('th, td');
+        
+        // Set initial column widths if not set
+        cells.forEach(cell => {
+            if (!cell.style.width) {
+                cell.style.width = cell.offsetWidth + 'px';
+            }
+        });
+
+        // Add resize handles to each cell except the last one
+        cells.forEach((cell, index) => {
+            if (index < cells.length - 1) {
+                const handle = document.createElement('div');
+                handle.className = 'col-resize-handle';
+                handle.dataset.colIndex = index;
+                cell.appendChild(handle);
+            }
+        });
+
+        // Setup resize event listeners
+        setupColumnResize(table);
+    }
+
+    // Column resize state
+    let resizeState = {
+        isResizing: false,
+        table: null,
+        colIndex: -1,
+        startX: 0,
+        startWidth: 0,
+        nextStartWidth: 0
+    };
+
+    // Setup column resize functionality
+    function setupColumnResize(table) {
+        if (table.dataset.resizeSetup) return;
+        table.dataset.resizeSetup = 'true';
+
+        table.addEventListener('mousedown', (e) => {
+            const handle = e.target.closest('.col-resize-handle');
+            if (!handle) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const colIndex = parseInt(handle.dataset.colIndex);
+            const headerRow = table.querySelector('tr');
+            const cells = headerRow.querySelectorAll('th, td');
+            const cell = cells[colIndex];
+            const nextCell = cells[colIndex + 1];
+
+            if (!cell) return;
+
+            resizeState = {
+                isResizing: true,
+                table: table,
+                colIndex: colIndex,
+                startX: e.clientX,
+                startWidth: cell.offsetWidth,
+                nextStartWidth: nextCell ? nextCell.offsetWidth : 0
+            };
+
+            table.classList.add('resizing');
+            handle.classList.add('resizing');
+
+            // Add document-level listeners
+            document.addEventListener('mousemove', handleColumnResize);
+            document.addEventListener('mouseup', stopColumnResize);
+        });
+    }
+
+    // Handle column resize movement
+    function handleColumnResize(e) {
+        if (!resizeState.isResizing) return;
+
+        const diff = e.clientX - resizeState.startX;
+        const headerRow = resizeState.table.querySelector('tr');
+        const cells = headerRow.querySelectorAll('th, td');
+        const cell = cells[resizeState.colIndex];
+        const nextCell = cells[resizeState.colIndex + 1];
+
+        if (!cell) return;
+
+        // Calculate new widths
+        const newWidth = Math.max(60, resizeState.startWidth + diff);
+        
+        // Update all cells in this column
+        const allRows = resizeState.table.querySelectorAll('tr');
+        allRows.forEach(row => {
+            const rowCells = row.querySelectorAll('th, td');
+            if (rowCells[resizeState.colIndex]) {
+                rowCells[resizeState.colIndex].style.width = newWidth + 'px';
+            }
+        });
+    }
+
+    // Stop column resize
+    function stopColumnResize(e) {
+        if (!resizeState.isResizing) return;
+
+        resizeState.table.classList.remove('resizing');
+        resizeState.table.querySelectorAll('.col-resize-handle.resizing').forEach(h => {
+            h.classList.remove('resizing');
+        });
+
+        document.removeEventListener('mousemove', handleColumnResize);
+        document.removeEventListener('mouseup', stopColumnResize);
+
+        // Notify content change
+        notifyContentChange();
+
+        resizeState = {
+            isResizing: false,
+            table: null,
+            colIndex: -1,
+            startX: 0,
+            startWidth: 0,
+            nextStartWidth: 0
+        };
+    }
+
+    // Re-add resize handles after table operations
+    function refreshTableResizeHandles(table) {
+        if (table) {
+            addColumnResizeHandles(table);
+        }
     }
 
     // Notify VS Code of content changes
