@@ -3,7 +3,7 @@
   "displayName": "Typora Style Markdown Editor",
   "description": "A WYSIWYG Markdown editor for VS Code, inspired by Typora. Features real-time preview, math formulas, mermaid diagrams, and table editing.",
   "version": "0.1.0",
-  "publisher": "jerryzzz",
+  "publisher": "jerry-zzz",
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
