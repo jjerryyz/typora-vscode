@@ -7,11 +7,11 @@
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/typora-vscode/typora-vscode"
+    "url": "https://github.com/jjerryz/typora-vscode"
   },
-  "homepage": "https://github.com/typora-vscode/typora-vscode#readme",
+  "homepage": "https://github.com/jjerryz/typora-vscode#readme",
   "bugs": {
-    "url": "https://github.com/typora-vscode/typora-vscode/issues"
+    "url": "https://github.com/jjerryz/typora-vscode/issues"
   },
   "license": "MIT",
   "engines": {
@@ -174,7 +174,8 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "pretest": "pnpm run compile",
-    "lint": "eslint src --ext ts"
+    "lint": "eslint src --ext ts",
+    "package": "npx vsce package --no-dependencies"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
